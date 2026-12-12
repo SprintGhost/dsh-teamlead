@@ -1,14 +1,16 @@
-/** dsh-teamlead Host half: 他人任务池 + 会议纪要待办导入 + 工作日追溯提醒 + 侧栏 API。 */
+/** dsh-teamlead Host half: 四象限/他人任务池 + 会议纪要导入 + 工作日提醒 + 侧栏 API + 飞书 Base 同步。 */
 
 import { dirname } from 'node:path'
-import { createStore, resolveDataFile } from './lib/store.js'
+import { createStore, resolveDataFile, resolveFeishuFile } from './lib/store.js'
 import {
   createTeamTaskTool,
   createImportMinutesTool,
   createDigestTool,
   createNotifyTool,
+  createSyncTool,
 } from './lib/tool.js'
 import { startReminder } from './lib/reminder.js'
+import { initTable, pullRecords, pushTasks, ping, loadState, saveState } from './lib/feishu.js'
 
 export const name = 'dsh-teamlead'
 export const inject = ['webServer', 'connection', 'tools']
@@ -50,13 +52,31 @@ function resolveReminder(config) {
   }
 }
 
-function createApi(store) {
+function createApi(store, storeReady, feishu) {
   return {
     list: (body) => store.list(body ?? {}),
     add: (body) => store.add(body ?? {}),
     chase: (body) => store.chase(body?.id),
     complete: (body) => store.complete(body?.id, body?.done !== false),
     remove: (body) => store.remove(body?.id),
+    feishu_ping: async () => await ping({ config: feishu.config }),
+    feishu_init: async () => {
+      const next = await initTable({ config: feishu.config, state: feishu.state })
+      feishu.state = next
+      await saveState(feishu.file, next)
+      return { state: next }
+    },
+    sync_pull: async () => {
+      await storeReady
+      const remote = await pullRecords({ config: feishu.config, state: feishu.state })
+      const res = await store.mergeRemote(remote)
+      return { ...res, remote: remote.length }
+    },
+    sync_push: async () => {
+      await storeReady
+      const r = await pushTasks({ config: feishu.config, state: feishu.state, tasks: store.snapshot().tasks })
+      return r
+    },
   }
 }
 
@@ -66,8 +86,12 @@ export function apply(ctx, config = {}) {
   const ready = store.load()
   void ready.catch(() => {})
 
+  const feishuFile = resolveFeishuFile(config.feishuPath)
+  const feishu = { config, file: feishuFile, state: {} }
+  const feishuReady = loadState(feishuFile).then((s) => { feishu.state = s }).catch(() => {})
+
   const reminder = resolveReminder(config)
-  const api = createApi(store)
+  const api = createApi(store, feishuReady, feishu)
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
@@ -104,6 +128,7 @@ export function apply(ctx, config = {}) {
   ctx.effect(() => ctx.tools.register(createImportMinutesTool(store, ready)), 'dsh-teamlead: import-minutes')
   ctx.effect(() => ctx.tools.register(createDigestTool(store, ready)), 'dsh-teamlead: digest')
   ctx.effect(() => ctx.tools.register(createNotifyTool(store, ready, () => reminder.smtp)), 'dsh-teamlead: notify')
+  ctx.effect(() => ctx.tools.register(createSyncTool(store, feishuReady, feishu)), 'dsh-teamlead: sync')
 
   ctx.effect(() => startReminder(store, reminder, dirname(dataFile)), 'dsh-teamlead: reminder')
   ctx.effect(() => () => { void store.close() }, 'dsh-teamlead: store')

@@ -3,6 +3,9 @@
       name: dsh-teamlead
       config:
         timeZone: Asia/Shanghai
+        feishu:
+          # lark-cli 可执行文件路径（留空则自动使用 %DSH_HOME%\lark-cli 托管前缀或 PATH 里的 lark-cli）
+          larkBin: ''
         reminder:
           enabled: false
           time: '09:00'
@@ -10,6 +13,7 @@
             host: smtp.qq.com
             port: 465
             secure: true
+            # 在「团队待办」设置页填写你自己的邮箱授权码，或在本机 profile 的 cordis.patch.yml 里覆盖。
             user: ''
             password: ''
             from: ''
