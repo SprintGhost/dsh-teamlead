@@ -17,7 +17,9 @@ window.__ModuleLoader__.load({
         push: '同步到飞书',
         init: '初始化飞书表格',
         quadrant: '四象限',
-        othersTitle: '他人任务池',
+        dueDate: '截止日期',
+        moveQuadrant: '调整象限',
+        filters: '日历与筛选',
         addTitlePlaceholder: '待办内容',
         addAssigneePlaceholder: '负责人（他人任务必填）',
         addOwnerSelf: '我自己',
@@ -65,7 +67,9 @@ window.__ModuleLoader__.load({
         push: 'Sync to Feishu',
         init: 'Init Feishu Table',
         quadrant: 'Quadrant',
-        othersTitle: "Others' tasks",
+        dueDate: 'Due date',
+        moveQuadrant: 'Change quadrant',
+        filters: 'Calendar & filters',
         addTitlePlaceholder: 'Task title',
         addAssigneePlaceholder: 'Assignee (required for others)',
         addOwnerSelf: 'Mine',
@@ -160,12 +164,37 @@ window.__ModuleLoader__.load({
       important_not_urgent: '#8b7cf6',
     }
 
+    const CSS = `
+      .teamlead-page { container-type: inline-size; }
+      .teamlead-page *, .teamlead-page *::before, .teamlead-page *::after { box-sizing: border-box; }
+      .teamlead-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; flex: 1; }
+      .teamlead-filters { min-width: 0; }
+      .teamlead-filters > summary { cursor: pointer; padding: 4px 0 8px; }
+      .teamlead-filter-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .teamlead-board { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+      .teamlead-quadrants { grid-template-columns: minmax(0, 1fr); }
+      .teamlead-quadrants > section { min-height: 220px; }
+      .teamlead-page input, .teamlead-page select { max-width: 100%; }
+      .teamlead-page select { color-scheme: light dark; }
+      @container (min-width: 520px) {
+        .teamlead-quadrants { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .teamlead-filter-content { grid-template-columns: 240px minmax(0, 1fr); align-items: start; }
+      }
+      @container (min-width: 820px) {
+        .teamlead-layout { grid-template-columns: 246px minmax(0, 1fr); }
+        .teamlead-filters { border-right: 1px solid rgba(128,128,128,0.18); padding-right: 14px; }
+        .teamlead-filter-content { grid-template-columns: minmax(0, 1fr); }
+        .teamlead-quadrants { flex: 1; grid-template-rows: repeat(2, minmax(260px, 1fr)); }
+      }
+    `
+
     const S = {
       root: {
         padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px',
         fontSize: '13px', lineHeight: 1.5, color: 'inherit',
+        width: '100%', height: '100%', minWidth: 0, minHeight: 0, overflow: 'auto', boxSizing: 'border-box',
       },
-      head: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
+      head: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
       title: { margin: 0, fontSize: '15px', fontWeight: 600 },
       summary: { color: 'rgba(128,128,128,0.95)', fontSize: '12px' },
       btns: { display: 'flex', gap: '6px', flexWrap: 'wrap' },
@@ -178,19 +207,19 @@ window.__ModuleLoader__.load({
         border: '1px solid rgba(128,128,128,0.35)', background: 'transparent', color: 'inherit',
         borderRadius: '6px', padding: '4px 8px', fontSize: '12px', minWidth: 0,
       },
-      grid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' },
+      grid: { display: 'grid', gap: '12px' },
       card: {
-        border: '1px solid rgba(128,128,128,0.18)', borderRadius: '8px', overflow: 'hidden',
+        border: '1px solid rgba(128,128,128,0.25)', borderRadius: '10px', overflow: 'hidden', minWidth: 0,
         minHeight: '130px', display: 'flex', flexDirection: 'column',
-        background: 'rgba(255,255,255,0.015)',
+        background: 'rgba(128,128,128,0.06)',
       },
       cardHead: {
-        display: 'flex', alignItems: 'center', gap: '4px', padding: '7px 6px 6px 9px',
+        display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px',
         borderBottom: '1px solid rgba(128,128,128,0.12)',
       },
       cardName: {
         fontWeight: 600, fontSize: '12px', flex: 1, minWidth: 0,
-        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+        overflowWrap: 'anywhere',
       },
       cardCount: { color: 'rgba(128,128,128,0.9)', fontSize: '12px', marginRight: '2px' },
       plusBtn: {
@@ -201,15 +230,20 @@ window.__ModuleLoader__.load({
       empty: {
         flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center',
         justifyContent: 'center', gap: '4px', color: 'rgba(128,128,128,0.75)',
-        fontSize: '11.5px', padding: '18px 8px', textAlign: 'center',
+        fontSize: '11.5px', padding: '30px 8px', textAlign: 'center',
       },
       row: {
-        display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 9px',
+        display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '10px 12px',
         borderBottom: '1px solid rgba(128,128,128,0.07)',
       },
       rowTitle: {
-        flex: 1, minWidth: 0, fontSize: '12px', whiteSpace: 'nowrap',
-        overflow: 'hidden', textOverflow: 'ellipsis',
+        minWidth: 0, fontSize: '12px', overflowWrap: 'anywhere',
+      },
+      rowContent: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' },
+      rowMeta: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', minWidth: 0 },
+      ownerTag: {
+        fontSize: '11px', border: '1px solid rgba(128,128,128,0.35)',
+        borderRadius: '4px', padding: '0 5px', overflowWrap: 'anywhere',
       },
       rowDue: { color: 'rgba(128,128,128,0.95)', fontSize: '11px', whiteSpace: 'nowrap', flex: 'none' },
       overdue: { color: '#e5484d' },
@@ -217,18 +251,18 @@ window.__ModuleLoader__.load({
         width: '14px', height: '14px', borderRadius: '50%', flex: 'none',
         border: '1.5px solid rgba(128,128,128,0.55)', background: 'transparent',
         padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: '#fff', fontSize: '9px', lineHeight: 1,
+        color: '#fff', fontSize: '9px', lineHeight: 1, marginTop: '3px',
       },
       checkDone: { background: '#6f9e5b', borderColor: '#6f9e5b' },
       miniBtn: {
         cursor: 'pointer', border: 'none', background: 'transparent',
-        color: 'rgba(128,128,128,0.85)', fontSize: '11px', lineHeight: 1, padding: '0 2px', flex: 'none',
+        color: 'inherit', fontSize: '11px', lineHeight: 1.5, padding: '2px 4px', flex: 'none',
       },
       doneTitle: { textDecoration: 'line-through', color: 'rgba(128,128,128,0.8)' },
       subhead: { fontSize: '13px', fontWeight: 600, margin: '10px 0 4px' },
       error: { color: '#e5484d', fontSize: '12px' },
       hint: { color: 'rgba(128,128,128,0.95)', fontSize: '11px' },
-      miniCalendar: { padding: '6px 6px 4px', border: '1px solid rgba(128,128,128,0.18)', borderRadius: '8px' },
+      miniCalendar: { padding: '6px 6px 4px', minWidth: 0 },
       calendarHead: { display: 'flex', alignItems: 'center', gap: 2, height: 26, marginBottom: 2 },
       calendarBtn: {
         cursor: 'pointer', border: 'none', background: 'transparent', color: 'inherit',
@@ -237,7 +271,7 @@ window.__ModuleLoader__.load({
       },
       calendarTitle: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: 600 },
       calendarGrid: { display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1 },
-      calendarWeekday: { fontSize: 10, lineHeight: 18, textAlign: 'center', color: 'rgba(128,128,128,0.9)' },
+      calendarWeekday: { fontSize: 10, lineHeight: '18px', textAlign: 'center', color: 'rgba(128,128,128,0.9)' },
       calendarCell: {
         height: 25, display: 'flex', flexDirection: 'column', alignItems: 'center',
         justifyContent: 'center', border: 'none', background: 'transparent', cursor: 'pointer',
@@ -266,12 +300,12 @@ window.__ModuleLoader__.load({
 
     function EmptyIcon() {
       return h('svg', {
-        viewBox: '0 0 32 32', width: 30, height: 30, 'aria-hidden': true,
+        viewBox: '0 0 32 32', width: 48, height: 48, 'aria-hidden': true,
         style: { opacity: 0.55, display: 'block' },
       },
         h('rect', { x: 10, y: 8, width: 12, height: 16, rx: 2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
         h('path', { d: 'M13 8V6.5A1.5 1.5 0 0 1 14.5 5h3A1.5 1.5 0 0 1 19 6.5V8', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
-        h('path', { d: 'M13.6 16l1.8 1.8L18.6 14', fill: 'none', stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('path', { d: 'M13.5 13.5l5 5m0-5l-5 5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round' }),
       )
     }
 
@@ -279,8 +313,7 @@ window.__ModuleLoader__.load({
       const { t, it, act } = props
       const done = it.status === 'done'
       const overdue = !done && it.dueDate && it.dueDate < todayStr()
-      const dueText = it.dueDate ? it.dueDate.slice(5) : ''
-      return h('div', { style: S.row },
+      return h('div', { style: S.row, 'data-task-id': it.id },
         h('button', {
           type: 'button',
           style: { ...S.check, ...(done ? S.checkDone : {}) },
@@ -288,12 +321,27 @@ window.__ModuleLoader__.load({
           title: done ? t('reopen') : t('complete'),
           'aria-label': done ? t('reopen') : t('complete'),
         }, done ? '✓' : ''),
-        h('div', { style: { ...S.rowTitle, ...(done ? S.doneTitle : {}) }, title: it.title },
-          (it.owner === 'other' ? (it.assignee || '') + '｜' : '') + it.title),
-        dueText ? h('div', { style: { ...S.rowDue, ...(overdue ? S.overdue : {}) } }, dueText) : null,
-        it.owner === 'other' && !done
-          ? h('button', { type: 'button', style: S.miniBtn, onClick: () => act('chase', { id: it.id }), title: t('chase') }, t('chase').slice(0, 1))
-          : null,
+        h('div', { style: S.rowContent },
+          h('div', { style: { ...S.rowTitle, ...(done ? S.doneTitle : {}) } }, it.title),
+          h('div', { style: S.rowMeta },
+            h('span', { style: S.ownerTag }, it.owner === 'other'
+              ? `${t('addOwnerOther')} · ${it.assignee || '—'}`
+              : t('addOwnerSelf')),
+            it.dueDate ? h('span', { style: { ...S.rowDue, ...(overdue ? S.overdue : {}) } }, it.dueDate) : null,
+            it.chaseCount > 0 ? h('span', { style: S.hint }, `${t('chaseTag')} ${it.chaseCount}`) : null,
+            it.owner === 'other' && !done
+              ? h('button', { type: 'button', style: S.miniBtn, onClick: () => act('chase', { id: it.id }) }, t('chase'))
+              : null,
+            h('select', {
+              style: { ...S.input, padding: '1px 3px', fontSize: '11px', minWidth: 0 },
+              value: Q_ORDER.includes(it.quadrant) ? it.quadrant : '',
+              'aria-label': `${t('moveQuadrant')}: ${it.title}`,
+              onChange: (e) => act('update', { id: it.id, quadrant: e.target.value || null }),
+            },
+              h('option', { value: '' }, t('unclassified')),
+              Q_ORDER.map((q) => h('option', { key: q, value: q }, t('q_' + q)))),
+          ),
+        ),
         h('button', { type: 'button', style: S.miniBtn, onClick: () => act('remove', { id: it.id }), title: t('remove'), 'aria-label': t('remove') }, '×'),
       )
     }
@@ -347,7 +395,6 @@ window.__ModuleLoader__.load({
       }, [refresh, t])
 
       const quickAdd = useCallback((q) => {
-        setOwner('self')
         setQuadrant(q)
         setTitle('')
         setAssignee('')
@@ -359,7 +406,7 @@ window.__ModuleLoader__.load({
       const submitAdd = useCallback(async () => {
         const tt = title.trim()
         if (!tt) { setMsg(t('addTitleRequired')); return }
-        const payload = { title: tt, owner, quadrant: owner === 'self' ? quadrant : null }
+        const payload = { title: tt, owner, quadrant }
         if (owner === 'other') {
           payload.assignee = assignee.trim()
           if (!payload.assignee) { setMsg(t('addOwnerRequired')); return }
@@ -393,32 +440,24 @@ window.__ModuleLoader__.load({
         return true
       })
 
-      const selfItems = visibleItems.filter((it) => (it.owner || 'self') === 'self')
-      const otherItems = visibleItems.filter((it) => it.owner === 'other')
-
       const byQ = {}
       for (const q of Q_ORDER) byQ[q] = []
       const unclassified = []
-      for (const it of selfItems) {
+      for (const it of visibleItems) {
         const q = it.quadrant && Q_ORDER.includes(it.quadrant) ? it.quadrant : null
         if (q) byQ[q].push(it); else unclassified.push(it)
       }
 
-      const othersByAssignee = {}
-      for (const it of otherItems) {
-        const k = it.assignee || '—'
-        ;(othersByAssignee[k] = othersByAssignee[k] || []).push(it)
-      }
-
       const cards = Q_ORDER.map((q) => {
         const list = byQ[q]
-        return h('div', { key: q, style: S.card },
-          h('div', { style: { ...S.cardHead, borderLeft: '3px solid ' + Q_COLOR[q] } },
-            h('div', { style: { ...S.cardName, color: Q_COLOR[q] } }, t('q_' + q)),
+        return h('section', { key: q, style: S.card, 'aria-label': t('q_' + q), 'data-quadrant': q },
+          h('div', { style: S.cardHead },
+            h('span', { style: { width: '3px', height: '16px', borderRadius: '2px', background: Q_COLOR[q], flex: 'none' }, 'aria-hidden': true }),
+            h('div', { style: S.cardName }, t('q_' + q)),
             h('div', { style: S.cardCount }, String(list.length)),
             h('button', {
               type: 'button', style: S.plusBtn, onClick: () => quickAdd(q),
-              title: t('addTitlePlaceholder'), 'aria-label': t('addTitlePlaceholder'),
+              title: t('addTitlePlaceholder'), 'aria-label': `${t('adding')}: ${t('q_' + q)}`,
             }, '+'),
           ),
           h('div', { style: S.cardBody },
@@ -498,7 +537,8 @@ window.__ModuleLoader__.load({
           [['all', t('rangeAll')], ['day', t('rangeDay')], ['month', t('rangeMonth')], ['year', t('rangeYear')]].map(([v, l]) => seg(v, l, rangeMode, setRangeMode))),
       )
 
-      return h('div', { style: S.root },
+      return h('div', { style: S.root, className: 'teamlead-page' },
+        h('style', null, CSS),
         h('div', { style: S.head },
           h('h3', { style: S.title }, t('title')),
           h('div', { style: S.btns },
@@ -507,57 +547,49 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', style: S.btn, onClick: () => runSync('feishu_init', 'initOk') }, t('init')),
           ),
         ),
-        calendarEl,
-        filterEl,
         h('div', { style: S.form },
           h('input', {
             ref: titleRef, style: { ...S.input, flex: '1 1 150px' },
-            placeholder: t('addTitlePlaceholder'), value: title,
+            placeholder: t('addTitlePlaceholder'), 'aria-label': t('addTitlePlaceholder'), value: title,
             onChange: (e) => setTitle(e.target.value), onKeyDown: onEnter(submitAdd),
           }),
-          h('input', {
+          owner === 'other' ? h('input', {
             style: { ...S.input, flex: '0 1 90px' }, placeholder: t('addAssigneePlaceholder'),
+            'aria-label': t('addAssigneePlaceholder'),
             value: assignee, onChange: (e) => setAssignee(e.target.value), onKeyDown: onEnter(submitAdd),
-          }),
+          }) : null,
           h('input', {
-            style: { ...S.input, flex: '0 1 110px' }, placeholder: 'YYYY-MM-DD',
+            style: { ...S.input, flex: '0 1 130px' }, type: 'date', 'aria-label': t('dueDate'),
             value: due, onChange: (e) => setDue(e.target.value), onKeyDown: onEnter(submitAdd),
           }),
-          h('select', { style: { ...S.input, flex: '0 1 90px' }, value: owner, onChange: (e) => setOwner(e.target.value) },
+          h('select', { style: { ...S.input, flex: '0 1 90px' }, 'aria-label': t('addOwnerSelf') + ' / ' + t('addOwnerOther'), value: owner, onChange: (e) => setOwner(e.target.value) },
             h('option', { value: 'self' }, t('addOwnerSelf')),
             h('option', { value: 'other' }, t('addOwnerOther'))),
-          owner === 'self' ? h('select', { style: { ...S.input, flex: '0 1 110px' }, value: quadrant, onChange: (e) => setQuadrant(e.target.value) },
+          h('select', { style: { ...S.input, flex: '0 1 130px' }, 'aria-label': t('quadrant'), value: quadrant, onChange: (e) => setQuadrant(e.target.value) },
             h('option', { value: 'urgent_important' }, t('q_urgent_important')),
             h('option', { value: 'important_not_urgent' }, t('q_important_not_urgent')),
             h('option', { value: 'urgent_not_important' }, t('q_urgent_not_important')),
-            h('option', { value: 'neither' }, t('q_neither'))) : null,
+            h('option', { value: 'neither' }, t('q_neither'))),
           h('button', { type: 'button', style: S.btn, onClick: submitAdd, disabled: !title.trim() }, t('adding')),
         ),
-        state.error ? h('div', { style: S.error }, state.error) : null,
-        msg ? h('div', { style: S.hint }, msg) : null,
-        h('div', { style: S.grid }, cards),
-        unclassified.length
-          ? h('div', null,
-              h('div', { style: S.subhead }, t('unclassified')),
-              h('div', { style: S.card },
-                h('div', { style: { ...S.cardHead, borderLeft: '3px solid rgba(128,128,128,0.4)' } },
-                  h('div', { style: { ...S.cardName, color: 'rgba(128,128,128,0.9)' } }, t('unclassified')),
-                  h('div', { style: S.cardCount }, String(unclassified.length))),
-                h('div', { style: S.cardBody }, unclassified.map((it) => h(TaskRow, { key: it.id, t, it, act }))),
-              ))
-          : null,
-        otherItems.length
-          ? h('div', null,
-              h('div', { style: S.subhead }, t('othersTitle')),
-              Object.entries(othersByAssignee).map(([name, list]) =>
-                h('div', { key: name, style: S.card },
-                  h('div', { style: { ...S.cardHead, borderLeft: '3px solid rgba(128,128,128,0.4)' } },
-                    h('div', { style: { ...S.cardName, color: 'rgba(200,200,200,0.95)' } }, name),
-                    h('div', { style: S.cardCount }, String(list.length))),
-                  h('div', { style: S.cardBody }, list.map((it) => h(TaskRow, { key: it.id, t, it, act }))),
-                )),
-            )
-          : null,
+        state.error ? h('div', { style: S.error, role: 'alert' }, state.error) : null,
+        msg ? h('div', { style: S.hint, role: 'status' }, msg) : null,
+        h('div', { className: 'teamlead-layout' },
+          h('details', { className: 'teamlead-filters', open: true },
+            h('summary', null, t('filters')),
+            h('div', { className: 'teamlead-filter-content' }, calendarEl, filterEl)),
+          h('div', { className: 'teamlead-board' },
+            h('div', { style: S.grid, className: 'teamlead-quadrants' }, cards),
+            unclassified.length
+              ? h('section', { style: S.card, 'aria-label': t('unclassified') },
+                  h('div', { style: S.cardHead },
+                    h('div', { style: S.cardName }, t('unclassified')),
+                    h('div', { style: S.cardCount }, String(unclassified.length))),
+                  h('div', { style: S.cardBody }, unclassified.map((it) => h(TaskRow, { key: it.id, t, it, act }))),
+                )
+              : null,
+          ),
+        ),
         state.loading && items.length === 0 ? h('div', { style: S.summary }, '…') : null,
       )
     }

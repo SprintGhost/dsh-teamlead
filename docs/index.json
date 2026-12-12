@@ -20,8 +20,8 @@
       "name": "dsh-teamlead",
       "title": { "en": "Team tasks", "zh": "团队待办" },
       "description": {
-        "zh": "团队负责人工作台：从会议纪要抽取待办并分流（自己的进四象限、别人的进他人任务池）、追踪他人任务（负责人/截止/追溯次数）、中国工作日邮件提醒，侧栏「团队待办」面板，可配合飞书导出。",
-        "en": "Team-lead workbench: import meeting-minutes to-dos, track other people's tasks (owner/due/chase count), China-workday email reminders, a sidebar panel, and Feishu export."
+        "zh": "团队负责人工作台：自己与他人待办统一四象限（按对你的重要/紧急程度分类），负责人/截止/追溯标记、自适应日历布局、会议纪要导入、中国工作日邮件提醒及飞书同步。",
+        "en": "Team-lead workbench: responsive shared quadrants for your own and others' tasks, assignee/due/chase badges, meeting-minutes import, China-workday email reminders, and Feishu sync."
       },
       "icon": "icons/dsh-teamlead.svg",
       "author": "SprintAngel",

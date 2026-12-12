@@ -1,4 +1,4 @@
-/** dsh-teamlead Host half: 四象限/他人任务池 + 会议纪要导入 + 工作日提醒 + 侧栏 API + 飞书 Base 同步。 */
+/** dsh-teamlead Host half: 团队四象限 + 会议纪要导入 + 工作日提醒 + 侧栏 API + 飞书 Base 同步。 */
 
 import { dirname } from 'node:path'
 import { createStore, resolveDataFile, resolveFeishuFile } from './lib/store.js'
@@ -56,6 +56,7 @@ function createApi(store, storeReady, feishu) {
   return {
     list: (body) => store.list(body ?? {}),
     add: (body) => store.add(body ?? {}),
+    update: (body) => store.update(body?.id, { quadrant: body?.quadrant }),
     chase: (body) => store.chase(body?.id),
     complete: (body) => store.complete(body?.id, body?.done !== false),
     remove: (body) => store.remove(body?.id),
