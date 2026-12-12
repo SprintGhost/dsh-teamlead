@@ -1,0 +1,62 @@
+{
+  "name": "dsh-teamlead",
+  "version": "0.1.0",
+  "description": "Team-lead glue for DeepSeek Harness: import meeting-minutes to-dos, track other people's tasks, send workday chase reminders, and export to Feishu.",
+  "type": "module",
+  "license": "MIT",
+  "author": "SprintAngel <sprintangel@qq.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SprintGhost/dsh-teamlead.git"
+  },
+  "homepage": "https://github.com/SprintGhost/dsh-teamlead#readme",
+  "bugs": {
+    "url": "https://github.com/SprintGhost/dsh-teamlead/issues"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/**/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "todo",
+    "team",
+    "meeting",
+    "assignee",
+    "follow-up",
+    "feishu"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

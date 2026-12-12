@@ -1,0 +1,16 @@
+- insert:
+    - id: dsh-teamlead
+      name: dsh-teamlead
+      config:
+        timeZone: Asia/Shanghai
+        reminder:
+          enabled: false
+          time: '09:00'
+          smtp:
+            host: smtp.qq.com
+            port: 465
+            secure: true
+            user: ''
+            password: ''
+            from: ''
+            to: ''
