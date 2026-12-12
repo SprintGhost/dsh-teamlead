@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "title": { "en": "SprintAngel's DSH plugins", "zh": "SprintAngel 的 DSH 插件" },
+  "description": { "en": "Plugins published by SprintAngel.", "zh": "SprintAngel 发布的 DSH 插件。" },
+  "metadata": {
+    "categories": {
+      "productivity": { "title": { "en": "Productivity", "zh": "效率工具" } }
+    },
+    "labels": {
+      "task-management": { "title": { "en": "Task management", "zh": "任务管理" } },
+      "meeting": { "title": { "en": "Meeting", "zh": "会议" } },
+      "follow-up": { "title": { "en": "Follow-up", "zh": "追溯提醒" } }
+    },
+    "sortKeys": {
+      "npm_weekly_downloads": { "title": { "en": "Weekly downloads", "zh": "周下载量" }, "order": "desc" }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-teamlead",
+      "title": { "en": "Team tasks", "zh": "团队待办" },
+      "description": {
+        "zh": "团队负责人工作台：从会议纪要抽取待办并分流（自己的进四象限、别人的进他人任务池）、追踪他人任务（负责人/截止/追溯次数）、中国工作日邮件提醒，侧栏「团队待办」面板，可配合飞书导出。",
+        "en": "Team-lead workbench: import meeting-minutes to-dos, track other people's tasks (owner/due/chase count), China-workday email reminders, a sidebar panel, and Feishu export."
+      },
+      "icon": "icons/dsh-teamlead.svg",
+      "author": "SprintAngel",
+      "metadata": {
+        "category": "productivity",
+        "labels": ["task-management", "meeting", "follow-up"],
+        "sortKeys": { "npm_weekly_downloads": null }
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797068100,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.2-rc.1" }
+        }
+      ],
+      "repository": { "url": "https://github.com/SprintGhost/dsh-teamlead" }
+    }
+  ]
+}
