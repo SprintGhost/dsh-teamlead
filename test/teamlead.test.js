@@ -137,6 +137,35 @@ test('status and calendar filters apply equally to self and other tasks', () => 
   assert.deepEqual(taskIds(page.render()).sort(), ['other', 'self'])
 })
 
+test('due-date selection only filters; overdue tasks remain dated and visible in All / To-do', () => {
+  const now = new Date()
+  const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  const today = dateKey(now)
+  const yesterday = dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))
+  const tomorrow = dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
+  const items = [
+    { id: 'overdue', title: 'Overdue', status: 'todo', dueDate: yesterday },
+    { id: 'today', title: 'Today', status: 'todo', dueDate: today },
+    { id: 'future', title: 'Future', status: 'todo', dueDate: tomorrow },
+    { id: 'done', title: 'Done', status: 'done', dueDate: yesterday },
+    { id: 'undated', title: 'Undated', status: 'todo', dueDate: '' },
+  ].map((item) => ({ ...item, owner: 'other', quadrant: 'urgent_important', assignee: 'Alex' }))
+  const before = structuredClone(items)
+  const page = client(items)
+  const tree = page.render()
+  const row = (id) => findAll(tree, (n) => n.props['data-task-id'] === id)[0]
+  assert.match(text(row('overdue')), new RegExp(`${yesterday} · 已逾期`))
+  for (const id of ['today', 'future', 'done', 'undated']) assert.doesNotMatch(text(row(id)), /已逾期/)
+  byLabel(tree, today).props.onClick()
+  assert.deepEqual(taskIds(page.render()), ['today'])
+  assert.match(text(page.render()), new RegExp(`按截止日期筛选 · ${today}`))
+  findAll(page.render(), (n) => n.type === 'button' && text(n) === '全部')[1].props.onClick()
+  findAll(page.render(), (n) => n.type === 'button' && text(n) === '待办')[0].props.onClick()
+  assert.deepEqual(taskIds(page.render()), ['overdue', 'today', 'future', 'undated'])
+  assert.deepEqual(items, before)
+  assert.deepEqual(page.calls, [])
+})
+
 test('quadrant summary combines owners and classification persists without changing task identity', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'teamlead-test-'))
   t.after(() => rm(dir, { recursive: true, force: true }))

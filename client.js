@@ -18,6 +18,10 @@ window.__ModuleLoader__.load({
         init: '初始化飞书表格',
         quadrant: '四象限',
         dueDate: '截止日期',
+        dueDateOptional: '截止日期（可选）',
+        dateFilter: '按截止日期筛选',
+        dateHelp: '选日期只筛选当天到期的任务，不会改期。逾期未完成的任务保留原截止日期；查看它们请选日期范围“全部”及状态“待办”。',
+        overdue: '已逾期',
         moveQuadrant: '调整象限',
         filters: '日历与筛选',
         addTitlePlaceholder: '待办内容',
@@ -68,6 +72,10 @@ window.__ModuleLoader__.load({
         init: 'Init Feishu Table',
         quadrant: 'Quadrant',
         dueDate: 'Due date',
+        dueDateOptional: 'Due date (optional)',
+        dateFilter: 'Filter by due date',
+        dateHelp: 'Selecting a date only shows tasks due that day; it does not reschedule them. Overdue tasks keep their original due dates. Choose the All date range and To-do status to see them.',
+        overdue: 'Overdue',
         moveQuadrant: 'Change quadrant',
         filters: 'Calendar & filters',
         addTitlePlaceholder: 'Task title',
@@ -176,6 +184,7 @@ window.__ModuleLoader__.load({
       .teamlead-quadrants > section { min-height: 220px; }
       .teamlead-page input, .teamlead-page select { max-width: 100%; }
       .teamlead-page select { color-scheme: light dark; }
+      .teamlead-page option { background-color: Canvas; color: CanvasText; }
       @container (min-width: 520px) {
         .teamlead-quadrants { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .teamlead-filter-content { grid-template-columns: 240px minmax(0, 1fr); align-items: start; }
@@ -327,7 +336,10 @@ window.__ModuleLoader__.load({
             h('span', { style: S.ownerTag }, it.owner === 'other'
               ? `${t('addOwnerOther')} · ${it.assignee || '—'}`
               : t('addOwnerSelf')),
-            it.dueDate ? h('span', { style: { ...S.rowDue, ...(overdue ? S.overdue : {}) } }, it.dueDate) : null,
+            it.dueDate ? h('span', {
+              style: { ...S.rowDue, ...(overdue ? S.overdue : {}) },
+              title: `${t('dueDate')}: ${it.dueDate}`,
+            }, it.dueDate, overdue ? ` · ${t('overdue')}` : '') : null,
             it.chaseCount > 0 ? h('span', { style: S.hint }, `${t('chaseTag')} ${it.chaseCount}`) : null,
             it.owner === 'other' && !done
               ? h('button', { type: 'button', style: S.miniBtn, onClick: () => act('chase', { id: it.id }) }, t('chase'))
@@ -533,8 +545,11 @@ window.__ModuleLoader__.load({
       const filterEl = h('div', { style: S.segBlock },
         h('div', { style: S.segRow },
           [['all', t('statusAll')], ['todo', t('statusTodo')], ['done', t('statusDone')]].map(([v, l]) => seg(v, l, statusFilter, setStatusFilter))),
+        h('div', { style: S.hint }, t('dateFilter'),
+          rangeMode === 'day' ? ` · ${dayTarget}` : ''),
         h('div', { style: S.segRow },
           [['all', t('rangeAll')], ['day', t('rangeDay')], ['month', t('rangeMonth')], ['year', t('rangeYear')]].map(([v, l]) => seg(v, l, rangeMode, setRangeMode))),
+        h('div', { style: S.hint }, t('dateHelp')),
       )
 
       return h('div', { style: S.root, className: 'teamlead-page' },
@@ -558,10 +573,13 @@ window.__ModuleLoader__.load({
             'aria-label': t('addAssigneePlaceholder'),
             value: assignee, onChange: (e) => setAssignee(e.target.value), onKeyDown: onEnter(submitAdd),
           }) : null,
-          h('input', {
-            style: { ...S.input, flex: '0 1 130px' }, type: 'date', 'aria-label': t('dueDate'),
-            value: due, onChange: (e) => setDue(e.target.value), onKeyDown: onEnter(submitAdd),
-          }),
+          h('label', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', minWidth: 0 } },
+            h('span', { style: S.hint }, t('dueDateOptional')),
+            h('input', {
+              style: { ...S.input, flex: '0 1 130px' }, type: 'date', 'aria-label': t('dueDate'),
+              value: due, onChange: (e) => setDue(e.target.value), onKeyDown: onEnter(submitAdd),
+            }),
+          ),
           h('select', { style: { ...S.input, flex: '0 1 90px' }, 'aria-label': t('addOwnerSelf') + ' / ' + t('addOwnerOther'), value: owner, onChange: (e) => setOwner(e.target.value) },
             h('option', { value: 'self' }, t('addOwnerSelf')),
             h('option', { value: 'other' }, t('addOwnerOther'))),

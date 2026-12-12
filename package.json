@@ -1,6 +1,6 @@
 {
   "name": "dsh-teamlead",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Team-lead glue for DeepSeek Harness: import meeting-minutes to-dos, track other people's tasks, send workday chase reminders, and export to Feishu.",
   "type": "module",
   "license": "MIT",
